@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liminal Space Test: Game Design Document</title>
+<style>
+:root { --paper:#f3f1ea; --card:#fbfaf6; --ink:#1d2423; --soft:#5d6866; --line:#d9d5c8; --mint:#9fd3c1; --mint-deep:#2f6f5e; --salmon:#e8a48f; --amber:#b9770e; --amber-bg:#fbeecf; --green-bg:#dcefe6; --blue:#35587a; --blue-bg:#dfe9f3; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+header { background:var(--ink); color:var(--paper); padding:56px 24px 44px; border-bottom:10px solid var(--mint); position:relative; overflow:hidden; }
+header::after { content:""; position:absolute; right:-60px; top:-60px; width:320px; height:320px; border:28px solid rgba(159,211,193,.14); border-radius:50%; }
+.wrap { max-width:1120px; margin:0 auto; }
+.kicker { font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--mint); margin:0 0 10px; }
+h1 { font-size:clamp(34px,6vw,60px); line-height:1.05; margin:0 0 22px; letter-spacing:-.02em; font-weight:700; }
+.promise { font-size:clamp(19px,2.6vw,26px); line-height:1.35; max-width:30em; margin:0; color:#fff; font-weight:300; }
+.loop { list-style:none; display:flex; flex-wrap:wrap; gap:8px; padding:0; margin:30px 0 0; }
+.loop li { background:rgba(255,255,255,.07); border:1px solid rgba(159,211,193,.35); border-radius:999px; padding:7px 16px 7px 8px; font-size:14px; display:flex; align-items:center; gap:9px; }
+.loop li span { background:var(--mint); color:var(--ink); width:22px; height:22px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; }
+.status { background:var(--card); border-bottom:1px solid var(--line); padding:14px 24px; font-size:14px; color:var(--soft); }
+.status .wrap { display:flex; flex-wrap:wrap; gap:8px 22px; align-items:center; }
+.status b { color:var(--ink); }
+.layout { display:grid; grid-template-columns:220px minmax(0,1fr); gap:44px; max-width:1120px; margin:0 auto; padding:36px 24px 80px; }
+nav { position:sticky; top:20px; align-self:start; font-size:14px; }
+nav a { display:flex; gap:10px; padding:7px 0; color:var(--soft); text-decoration:none; border-bottom:1px solid var(--line); }
+nav a:hover { color:var(--mint-deep); }
+nav a span { color:var(--mint-deep); font-weight:700; width:14px; }
+main { min-width:0; }
+h2 { font-size:27px; letter-spacing:-.01em; margin:56px 0 18px; padding-top:18px; border-top:3px solid var(--ink); display:flex; align-items:baseline; gap:14px; }
+h2:first-of-type { margin-top:34px; }
+h2 .num { font-size:15px; color:var(--mint-deep); font-weight:700; }
+h3 { font-size:17px; margin:30px 0 10px; color:var(--mint-deep); }
+p { margin:0 0 14px; }
+blockquote { margin:0 0 18px; padding:16px 20px; background:var(--card); border-left:6px solid var(--salmon); font-size:18px; line-height:1.45; }
+blockquote p { margin:0; }
+table { width:100%; border-collapse:collapse; margin:0 0 22px; background:var(--card); border:1px solid var(--line); font-size:15px; }
+th, td { text-align:left; vertical-align:top; padding:11px 14px; border-bottom:1px solid var(--line); }
+th { background:#ebe8dd; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--soft); }
+th:empty { padding:0; border:0; }
+thead:has(th:empty) { display:none; }
+td:first-child { width:24%; font-weight:600; }
+table.meta td:first-child { color:var(--soft); font-weight:400; }
+ol, ul { padding-left:22px; margin:0 0 18px; }
+li { margin-bottom:6px; }
+.tag { display:inline-block; font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; padding:1px 7px; border-radius:4px; margin-left:4px; vertical-align:1px; white-space:nowrap; cursor:help; }
+.tag.draft { background:var(--amber-bg); color:var(--amber); }
+.tag.agreed { background:var(--green-bg); color:var(--mint-deep); }
+.tag.test { background:var(--blue-bg); color:var(--blue); }
+.tbd { display:inline-block; background:#e9e6dc; color:var(--soft); padding:2px 8px; border-radius:4px; font-size:14px; }
+.tbd b { color:var(--ink); font-size:11px; letter-spacing:.08em; margin-right:4px; }
+.legend { display:flex; flex-wrap:wrap; gap:8px 20px; font-size:13px; color:var(--soft); margin:0 0 6px; }
+.legend span.tag { margin:0 6px 0 0; cursor:default; }
+footer { border-top:1px solid var(--line); padding:22px 24px 40px; font-size:13px; color:var(--soft); }
+@media (max-width:820px) { .layout { grid-template-columns:1fr; gap:0; padding-top:18px; } nav { position:static; display:grid; grid-template-columns:1fr 1fr; gap:0 18px; margin-bottom:8px; } td:first-child { width:32%; } table { font-size:14px; } th, td { padding:9px 10px; } }
+@media print { nav, .status { display:none; } .layout { display:block; padding:0 12px; } header { background:#fff; color:#000; border-bottom:4px solid #000; padding:20px 12px; } .promise, .kicker { color:#000; } .loop li { border-color:#999; } h2 { break-after:avoid; } table { break-inside:avoid; } }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<p class="kicker">Game Design Document · Decentraland · working draft</p>
+<h1>Liminal Space Test</h1>
+<p class="promise">You live behind the walls of a dead mall. You carry what you find home to sell, before the mall changes and takes it back.</p>
+<ol class="loop"><li><span>1</span>Search</li><li><span>2</span>Grab</li><li><span>3</span>Carry back</li><li><span>4</span>Sell and drop off</li><li><span>5</span>Upgrade</li></ol>
+</div></header>
+<div class="status"><div class="wrap">
+<span><b>Status:</b> every section written, not yet submitted</span>
+<span class="legend"><span><span class="tag agreed">agreed</span>decided by Matt</span><span><span class="tag draft">draft</span>Claude's choice, waiting for a yes</span><span><span class="tag test">to test</span>only play can settle it</span><span><span class="tbd"><b>TBD</b></span> not known yet</span></span>
+</div></div>
+<div class="layout">
+<nav><a href="#s0"><span>0</span>TL;DR</a><a href="#s1"><span>1</span>Player Promise</a><a href="#s2"><span>2</span>First Minutes &amp; How to Play</a><a href="#s3"><span>3</span>Core Loop</a><a href="#s4"><span>4</span>Why Players Come Back</a><a href="#s5"><span>5</span>Social by Design</a><a href="#s6"><span>6</span>Mobile-First</a><a href="#s7"><span>7</span>World, Look &amp; Story</a><a href="#s8"><span>8</span>Audience &amp; Comparables</a><a href="#s9"><span>9</span>4 Week Plan (v1 scope)</a></nav>
+<main>
+<table class="meta">
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Public experience title</td>
+<td>Liminal Space Test <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span>. IP &amp; Content Policy self-check: <span class="tbd"><b>TBD</b> not discussed yet</span></td>
+</tr>
+<tr>
+<td>Deployment target</td>
+<td><span class="tbd"><b>TBD</b> not discussed yet</span></td>
+</tr>
+<tr>
+<td>Studio / team name</td>
+<td><span class="tbd"><b>TBD</b> not discussed yet</span></td>
+</tr>
+<tr>
+<td>Date</td>
+<td>23 November 2026</td>
+</tr>
+<tr>
+<td>Contact (Discord + email)</td>
+<td><span class="tbd"><b>TBD</b> not discussed yet</span></td>
+</tr>
+</tbody>
+</table>
+
+<h2 id="s0"><span class="num">0</span>TL;DR</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Player promise</strong></td>
+<td>You live behind the walls of a dead mall. You carry what you find home to sell, before the mall changes and takes it back.</td>
+</tr>
+<tr>
+<td><strong>Primary player</strong></td>
+<td>For players who already enjoy extraction and scavenging games such as Lethal Company, arriving alone or with a friend, looking for a tense ten-minute run. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></td>
+</tr>
+<tr>
+<td><strong>Current status</strong></td>
+<td>Playable core-mechanic prototype in the editor: a generated mall, monsters that chase, and a mall that changes into a new one for all players at once, synced by the server. How long a mall stays will depend on the size of the space. Not built yet: items, carrying, selling, upgrades and the apartment. No public link yet.</td>
+</tr>
+<tr>
+<td><strong>Requested round</strong></td>
+<td><span class="tbd"><b>TBD</b> not discussed yet</span></td>
+</tr>
+<tr>
+<td><strong>Live at end of the round</strong></td>
+<td>You leave your apartment, bring items home from an area that changes when its time runs out, sell them on a stock market shared with every other tenant, and buy your first upgrades. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></td>
+</tr>
+</tbody>
+</table>
+
+<h2 id="s1"><span class="num">1</span>Player Promise</h2>
+<p><strong>One-line promise</strong></p>
+<blockquote>
+<p>You live behind the walls of a dead mall. You carry what you find home to sell, before the mall changes and takes it back. <span class="tag agreed" title="Matt agreed to this in conversation.">agreed</span></p>
+</blockquote>
+<p><strong>One familiar comparison.</strong></p>
+<p>It's like Lethal Company, but you live in the building and any player can make it change. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></p>
+
+<h2 id="s2"><span class="num">2</span>First Minutes &amp; How to Play</h2>
+<table>
+<thead>
+<tr>
+<th>Time</th>
+<th>Player experience</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>0–5 seconds after control</strong></td>
+<td>You wake in bed in a bare apartment. There is only the bed and a computer, its screen glowing. One door stands open onto a lit corridor. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></td>
+</tr>
+<tr>
+<td><strong>5–10 seconds</strong></td>
+<td>You walk down the corridor. Lift doors open onto a huge, empty mall. A record glows on the floor just inside. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></td>
+</tr>
+<tr>
+<td><strong>10–60 seconds</strong></td>
+<td>You pick it up. Your backpack shows 1 of 3. A short hint says "Take it home". You carry it home, sell it on the computer, then drop it off in the hallway outside your door: a chime, and cash appears. Another tenant runs past with their arms full. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></td>
+</tr>
+<tr>
+<td><strong>1–3 minutes</strong></td>
+<td>You go further in, fill your backpack in a shop and get home. You sell all three and drop them off. The computer shows the price of records falling. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></td>
+</tr>
+<tr>
+<td><strong>3–10 minutes</strong></td>
+<td>You hear a monster and choose: one more shop, or home. You buy more backpack space. A message tells everyone a key has been unlocked. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></td>
+</tr>
+<tr>
+<td><strong>Natural stopping point</strong></td>
+<td>Your cash and upgrades are saved. Your computer shows how much of this area's quota is left. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Player-facing How to Play</strong></p>
+<ul>
+<li>Find items, avoid monsters, carry them home. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></li>
+<li>Sell for cash, buy upgrades. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></li>
+<li>Other tenants move prices and reset the mall. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></li>
+</ul>
+<p><em>The 5/10 rule is untested.</em> <span class="tag test" title="A claim only play can settle. Parked as H1-02 in the hypothesis log.">to test · H1-02</span></p>
+
+<h2 id="s3"><span class="num">3</span>Core Loop</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step (verb)</th>
+<th>What the player does (Player input → what they see or hear → what changes)</th>
+<th>Why do it again?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Search</td>
+<td>You walk out of your apartment, down the corridor and through the lift area into the mall, and look through its places for items: records, jewellery, guns and more. All the while you avoid the monsters that patrol it: they chase you when they see you and give up when they lose sight of you.</td>
+<td>Every area is laid out differently, and the shared prices tell you what is worth finding today. <span class="tag agreed" title="Matt agreed to this in conversation.">agreed</span></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Grab</td>
+<td>You pick up what is worth taking. Your backpack only holds so much. <span class="tag agreed" title="Matt agreed to this in conversation.">agreed</span></td>
+<td>Your backpack is small, so every pick is a choice about what to leave behind. <span class="tag agreed" title="Matt agreed to this in conversation.">agreed</span></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Carry back</td>
+<td>You carry the items back to your apartment, still avoiding the monsters. An item only counts once it is there. <span class="tag test" title="A claim only play can settle. Parked as H1-01 in the hypothesis log.">to test · H1-01</span> If a monster catches you, you die. Everything you carry stays where you fell, marked by your beacon, including your bags and upgrades. You can go back and grab your things from the beacon, but every other player can grab them too. Respawning costs you cash, unless you have none, and then it is free. How much it costs: <span class="tbd"><b>TBD</b> not discussed yet</span>. What is stored in your apartment, and the upgrades to the apartment itself, are never dropped. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span> If the area changes while you are still out, you pass out and wake up in your apartment, and you lose everything you were carrying.</td>
+<td>Nothing is yours until it is home. Monsters, the clock and the key can all take it from you. <span class="tag agreed" title="Matt agreed to this in conversation.">agreed</span></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Sell and drop off</td>
+<td>You sell your items on the computer in your apartment, which is how you talk to Liminance. This sells them to Liminance for cash. You then drop those items off in the hallway just outside your apartment. From there they are packaged up and sent out. Whether you are paid at the computer or at the drop-off: <span class="tbd"><b>TBD</b> not discussed yet</span>. There is a stock market for each item, and its price depends on how much of it has been sold. The market is shared by everyone in the World: every sale lowers the price of that kind of item a little for all players, prices climb back over time, and each new area raises a few kinds. <span class="tag agreed" title="Matt agreed to this in conversation.">agreed</span> This stops players selling the same things every time. <span class="tag test" title="A claim only play can settle. Parked as H2-01 in the hypothesis log.">to test · H2-01</span></td>
+<td>Cash now, and your sale moves the price for everyone. <span class="tag agreed" title="Matt agreed to this in conversation.">agreed</span></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Upgrade</td>
+<td>You spend cash on upgrades. Backpack space is the one thing you keep. Everything else you get is a consumable that works like a perk: an energy drink for movement speed, an item that repels monsters, and so on. Upgrading your room is a mechanic of its own. <span class="tbd"><b>OPEN</b> how upgrading the room works</span> Your apartment starts with just a bed and the computer, and upgrading it adds storage racks so that you can store items. Until you have a rack, you have to sell what you bring home to Liminance straight away. A display wall in the apartment shows your rarest finds. <span class="tag agreed" title="Matt agreed to this in conversation.">agreed</span></td>
+<td>Each upgrade opens a new decision on the next run. <span class="tag agreed" title="Matt agreed to this in conversation.">agreed</span> Every dollar spent is also a dollar not saved towards getting out. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>One complete loop takes</strong></td>
+<td><span class="tbd"><b>TBD</b> measuring it once the carry-home loop is playable</span>. A run will be longer than 90 seconds, so the earlier payoff is each pick-up: a sound and the bag filling. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></td>
+</tr>
+<tr>
+<td><strong>Decision, challenge, or expression</strong></td>
+<td>Go home now with a little, or push deeper for more. <span class="tag agreed" title="Matt agreed to this in conversation.">agreed</span> Each area gives you a quota of your own: an amount of items that depends on the size of the area and on your level. One area is one day. You win the area by passing your quota. When you do, you get cash for the value that has passed your quota, and a key is unlocked for the whole area that anyone can grab. If you miss your quota, Liminance takes part of your pay for that day. There is no way to lose: you just make less money. You are paid per item, so the more items you grab, the more you make. How long an area stays before it changes also depends on its size. Grab the key and take it to the control room to change the area early. It is mainly there to mess with people: the whole map is told when the key has been unlocked. Turning it also resets a mall that has been picked over, because items do not come back while the area lasts, and it pays a reward. A short warning sounds before the change. <span class="tag agreed" title="Matt agreed to this in conversation.">agreed</span> Fire a gun to drive a monster off and scare it for a few seconds. It never kills. Each shot uses ammo found in the mall, and guns and ammo can be sold instead of used. <span class="tag agreed" title="Matt agreed to this in conversation.">agreed</span></td>
+</tr>
+<tr>
+<td><strong>Shortest satisfying visit / typical session</strong></td>
+<td><span class="tbd"><b>TBD</b> measuring it once the carry-home loop is playable</span></td>
+</tr>
+<tr>
+<td><strong>Why repetition 10 differs from repetition 1</strong></td>
+<td>Each area is a new layout, other tenants have moved the prices since your last run, and your equipment lets you make choices you could not make before. <span class="tag test" title="A claim only play can settle. Parked as H2-02 in the hypothesis log.">to test · H2-02</span></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Pillars</strong></p>
+<ol>
+<li>Nothing is yours until it is home.</li>
+<li>Running and hiding from creatures.</li>
+<li>Collecting items for Liminance.</li>
+</ol>
+
+<h2 id="s4"><span class="num">4</span>Why Players Come Back</h2>
+<h3>4.1 The next-day (D1) sentence</h3>
+<blockquote>
+<p>"A player who enjoyed their first session returns the next day (D1) because Hook 1, a new area with a new quota of their own, starts at <span class="tbd"><b>TBD</b> how long an area lasts depends on its size and is not set yet</span>."</p>
+</blockquote>
+<h3>4.2 The progression chain</h3>
+<table>
+<thead>
+<tr>
+<th>Moment</th>
+<th>What persists or has been built?</th>
+<th>What becomes possible next?</th>
+<th>How can another player tell?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>End of first session</strong></td>
+<td>Cash, more backpack space, and perhaps a first storage rack in an apartment that began with only a bed and a computer. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></td>
+<td>Deeper runs, a higher quota as your level rises, and, once you have a rack, keeping items instead of selling them straight away. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></td>
+<td>Your name appears on the leaderboard in the lift lobby. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></td>
+</tr>
+<tr>
+<td><strong>End of first week</strong></td>
+<td>More backpack space, several storage racks, and a display wall with some of the item kinds on it. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></td>
+<td>Longer runs with consumables to help, and holding stock for the right price. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></td>
+<td>The leaderboard shows your apartment level and how many kinds you have found. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></td>
+</tr>
+<tr>
+<td><strong>Week 3+: what takes more than two weeks?</strong></td>
+<td>Your cash, saved towards the 1 million dollars Liminance asks to extract you. This is the main goal and it will take months. Also the full display wall: one of every kind of item, including the rare ones. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></td>
+<td>When you reach 1 million dollars you "escape", and then you start again as a new character. What the new character keeps besides the award: <span class="tbd"><b>TBD</b> not discussed yet</span></td>
+<td>You get an award on the leaderboard.</td>
+</tr>
+</tbody>
+</table>
+<p>It is Saturday. Your level is higher now, so your quota is bigger than it was on Monday. You open an energy drink and skip the nearest shops for the jewellers at the far end. On the way home the key warning sounds, and you run. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></p>
+<p>You have a level. The higher your level, the higher your quota. How you gain levels: <span class="tbd"><b>TBD</b> not discussed yet</span>.</p>
+<p>Cash is earned only by selling items to Liminance, per item, and is spent on upgrades and on respawning, or saved towards the 1 million dollars. Liminance also takes part of your pay when you miss a quota. The main abuse risk is players or second accounts selling in turns to push a price up or down, so every price has a floor and a ceiling and moves only a little per sale. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></p>
+<h3>4.3 Two return hooks</h3>
+<table>
+<thead>
+<tr>
+<th>Selected hook</th>
+<th>Exact trigger or timing</th>
+<th>What the player anticipates</th>
+<th>Reminder channel + no-reminder fallback</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1.</strong> A quota of your own in every area</td>
+<td>Each area gives you a quota that is just for you. It is per area, not per calendar day: one area is one day. The higher your level, the higher it is. A new quota starts when the area changes, and how long an area lasts depends on its size.</td>
+<td>Passing the quota: cash for the value that has passed it, and unlocking the key. Missing it: Liminance takes part of your pay for that day, and you just make less money.</td>
+<td>No reminder channel planned. Fallback: your quota and how much of it is left are shown on the computer in your apartment. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></td>
+</tr>
+<tr>
+<td><strong>2.</strong> Collection: the display wall <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></td>
+<td>Each new kind of item can be placed on the wall instead of sold. The wall shows how many kinds are found out of the total. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></td>
+<td>The next missing kind, and choosing whether to sell a rare find or keep it. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></td>
+<td>No reminder channel planned. Fallback: the gaps on the wall are the first thing they see when they wake in the apartment. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></td>
+</tr>
+</tbody>
+</table>
+
+<h2 id="s5"><span class="num">5</span>Social by Design</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>The repeatable social loop</strong></td>
+<td>Player A passes their quota, which unlocks a key that everyone is told about → Player B chooses to grab the key and head for the control room, or to keep collecting → the area changes for all of them → a new area and new quotas give them a reason to meet again at the lifts. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></td>
+</tr>
+<tr>
+<td><strong>The disappearance test</strong></td>
+<td>The prices would only drift on their own and nobody but you would ever find the key. The game would still play. It is a solo game with strong social evidence around it. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></td>
+</tr>
+<tr>
+<td><strong>From strangers to a group</strong></td>
+<td>There are no groups or roles to join. Everyone enters through the same lift lobby, and the key message and its warning sound tell everyone what is happening without words. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></td>
+</tr>
+<tr>
+<td><strong>Recognition &amp; continuity</strong></td>
+<td>You first see another tenant's name on the leaderboard in the lift lobby and in the message that says who found the key. The board keeps each tenant's apartment level and number of kinds found between visits. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></td>
+</tr>
+<tr>
+<td><strong>Quiet hours &amp; player counts</strong></td>
+<td>When few people are online, a solo player can do the whole loop. Social play becomes viable at 2 players; the ideal group is 4 to 8; the v1 tested maximum is 10 players. A solo arrival meets others through the shared prices. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span> They also meet them through beacons: the things a dead tenant dropped can be taken by anyone.</td>
+</tr>
+<tr>
+<td><strong>Drop-in / drop-out</strong></td>
+<td>A late arrival walks straight into the mall and starts carrying. Nobody depends on anyone else staying. The only way to spoil it is to turn the key, which is part of the game and comes with a warning. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></td>
+</tr>
+<tr>
+<td><strong>Visible play (the bystander test)</strong></td>
+<td>You see a tenant running for the lifts with their arms full and a monster behind them. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></td>
+</tr>
+<tr>
+<td><strong>Shareable play (the memorable moment)</strong></td>
+<td>The key warning sounds and three tenants sprint for the lifts with full bags. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></td>
+</tr>
+<tr>
+<td><strong>Bring-a-friend</strong></td>
+<td>When a far shop holds more than your backpack can carry, you want a friend to haul with you. With two, one can draw the monster away while the other carries. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></td>
+</tr>
+</tbody>
+</table>
+
+<h2 id="s6"><span class="num">6</span>Mobile-First</h2>
+<p><strong>Every core-loop verb on touch.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Core-loop verb</th>
+<th>How it works with touch controls</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Search</td>
+<td>Move with the joystick and drag to look. Items glow, so there is nothing to read. Avoiding a monster is only moving: you go round it or get out of its sight. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></td>
+</tr>
+<tr>
+<td>Grab</td>
+<td>One large action button appears when you are near an item and takes the nearest one. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></td>
+</tr>
+<tr>
+<td>Carry back</td>
+<td>Only moving. The backpack count stays on screen. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></td>
+</tr>
+<tr>
+<td>Sell and drop off</td>
+<td>At the computer, one large button sells everything you carry, and each item shows its price. At the drop-off in the hallway, the same action button hands the items over. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></td>
+</tr>
+<tr>
+<td>Upgrade</td>
+<td>A list of large buttons on the computer in the apartment. On a run, each consumable you carry is one large button. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></td>
+</tr>
+</tbody>
+</table>
+<p><strong>UI plan.</strong></p>
+<p>One action button at the bottom right that changes with what is in front of you (Grab, Sell, Buy). The backpack count and the clock sit at the top centre, and nothing you need is in a top corner. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></p>
+<p><strong>Performance.</strong></p>
+<p><span class="tbd"><b>TBD</b> measuring frame rate on desktop and on a named phone at 10 players once the loop is playable</span>. The mall covers 12 by 12 parcels and averages about 0.74 million triangles.</p>
+<p><strong>Desktop-only dependencies.</strong></p>
+<p><span class="tbd"><b>TBD</b> checking the Desktop vs Mobile Feature Gap tracker for the lights, fog, first-person camera and server sync the scene uses, and that a scene can change a player's movement speed on both</span></p>
+
+<h2 id="s7"><span class="num">7</span>World, Look &amp; Story</h2>
+<p><strong>Story / world</strong></p>
+<p>Liminance is the CEO of a company that sends items out to people all over the world, and he has created these realms, a pocket dimension, for you to collect his stock from. He tells you he can extract you for 1 million dollars, and that is your main goal: reach it and you "escape", only to start again as a new character.</p>
+<p><strong>Visual direction.</strong></p>
+<p>The mall looks abandoned for twenty years, with almost nothing left in its rooms. Some rooms are large and some are small, so there is variety. Items glow so that they read on a small screen, and what a tenant carries is visible in their arms. The signature image is one lit object alone on an empty shop floor, seen through a body camera lens. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span> Your apartment starts with only a bed and a computer and fills with storage racks and upgrades as you buy them.</p>
+
+<h2 id="s8"><span class="num">8</span>Audience &amp; Comparables</h2>
+<p><strong>Primary player + arrival context</strong></p>
+<blockquote>
+<p>For players who already enjoy extraction and scavenging games such as Lethal Company, arriving alone or with a friend, looking for a tense ten-minute run. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></p>
+</blockquote>
+<p><strong>How the first group arrives</strong></p>
+<p><span class="tbd"><b>TBD</b> not discussed yet</span></p>
+<p><strong>Deliberately not for</strong></p>
+<p>Players who want to fight and kill monsters. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></p>
+<h3>Comparables</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Comparable A: Lethal Company</th>
+<th>Comparable B: Escape from Tarkov</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What we observed works</td>
+<td>A crew carries scrap out of abandoned sites and sells it to "the Company", whose buying rate changes day to day. Most monsters cannot be fought head on. <span class="tag agreed" title="Matt agreed to this in conversation.">agreed</span></td>
+<td>You lose what you carry if you die. Between raids you upgrade a hideout, and players trade on a shared market where prices move. <span class="tag agreed" title="Matt agreed to this in conversation.">agreed</span></td>
+</tr>
+<tr>
+<td>What does not fit our audience or context, and why</td>
+<td>It needs a ready-made group of friends on voice chat. A stranger arriving alone has little to do, and a dead player sits out the rest of the round. <span class="tag agreed" title="Matt agreed to this in conversation.">agreed</span></td>
+<td>It is punishing and slow. Raids are long, a death can cost hours of gear, and a newcomer on a phone with ten minutes would get nowhere. <span class="tag agreed" title="Matt agreed to this in conversation.">agreed</span></td>
+</tr>
+<tr>
+<td>What we will do differently</td>
+<td>No lobby and no crew needed. You walk out of your own front door into a mall other tenants are already in, alone or not. <span class="tag agreed" title="Matt agreed to this in conversation.">agreed</span></td>
+<td>You can go back to your beacon for what you dropped, if nobody gets there first. Your apartment and everything stored in it are always safe, and a run can be a few minutes. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></td>
+</tr>
+</tbody>
+</table>
+
+<h2 id="s9"><span class="num">9</span>4 Week Plan (v1 scope)</h2>
+<table>
+<thead>
+<tr>
+<th>Week</th>
+<th>What is playable / done</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1: Prototype definition</td>
+<td>Items appear in the mall. You pick them up into a small backpack, carry them home, sell them on the computer and drop them off in the hallway outside for cash. The apartment, with its bed and computer, and the corridor replace the base room. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></td>
+</tr>
+<tr>
+<td>2: Core interaction + first-group test</td>
+<td>Dying leaves your things at a beacon and costs cash to respawn, and the change of area makes you pass out. The stock market on the computer works for all players. Playtest with 2 or more players. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></td>
+</tr>
+<tr>
+<td>3: Core systems refinement</td>
+<td>Backpack space, the first two consumables (energy drink, monster repellent) and storage racks, the key, the control room and its warning, the leaderboard, the quota and winning an area. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></td>
+</tr>
+<tr>
+<td>4: Playable prototype, final design direction (mobile playtest)</td>
+<td>Touch controls with the single action button, a sound and a tooltip on every action, the display wall, price tuning, and a playtest on a phone. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></td>
+</tr>
+</tbody>
+</table>
+<p><strong>What keeps the experience changing after launch</strong></p>
+<ul>
+<li>Without building a new level, each area is replaced by a new one when its time runs out, and every player gets a new quota with it. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></li>
+<li>If an update is skipped, the generated mall and the shared market still create variation. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></li>
+<li>Progression resets only when you reach 1 million dollars and "escape": you start again as a new character and keep your award on the leaderboard. A new or returning player can contribute or compete meaningfully within <span class="tbd"><b>TBD</b> measuring the time to a first sale in the Week 2 playtest</span> minutes through selling at the same shared prices as everyone else. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></li>
+<li>One player behaviour that would change what we build next: whether tenants turn the key the moment they find it, or hold on to it. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></li>
+</ul>
+<p><strong>Not building in v1</strong></p>
+<ol>
+<li>Guns as something you fire. In v1 guns and ammo are only loot to sell. This comes back first in v2. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></li>
+<li>Visiting other tenants' apartments. The leaderboard in the lift lobby stands in for it. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></li>
+<li>Any consumable beyond the energy drink and the monster repellent. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></li>
+</ol>
+<p><strong>Top risk + fallback.</strong></p>
+<p>The mall is too heavy for phones at 12 by 12 parcels. Plan B: generate a smaller mall for everyone, which the generator already supports, and keep the rooms as sparse as they are now. <span class="tag draft" title="Claude chose this. Waiting for Matt to confirm or change it.">draft</span></p>
+</main>
+</div>
+<footer><div class="wrap">Rendered from design/gdd.md · v18 · 23 November 2026, 17:01. This page is for reading and sharing. The file that gets submitted is design/gdd.md.</div></footer>
+</body>
+</html>

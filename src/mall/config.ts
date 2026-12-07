@@ -10,7 +10,7 @@ export const MAX_CELLS = 48
 export const DOOR_MS = 700
 
 /** Real point lights under skylights. They are an accent only: the Low graphics preset draws none. */
-export const USE_LIGHTS = true
+export const USE_LIGHTS = false
 export const MAX_LIGHTS = 5
 
 /** Force a ride up starts with. The scene then corrects it a few times a second until a player standing still

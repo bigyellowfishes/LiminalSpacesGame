@@ -1,0 +1,57 @@
+{
+ "seconds": 94.0,
+ "facts": {
+  "Toilets_Toilet_Pan": {
+   "src": "assets/mall/kit/toilets_toilet_pan.gltf",
+   "tris": 3954,
+   "box": [
+    -0.196,
+    0.0,
+    -0.326,
+    0.196,
+    0.796,
+    0.348
+   ],
+   "materials": [
+    "M_Bathroom",
+    "M_Water"
+   ],
+   "colliders": 2
+  },
+  "Toilets_Urinal": {
+   "src": "assets/mall/kit/toilets_urinal.gltf",
+   "tris": 2300,
+   "box": [
+    -0.203,
+    0.33,
+    0.18,
+    0.445,
+    1.642,
+    0.61
+   ],
+   "materials": [
+    "M_Bathroom"
+   ],
+   "colliders": 2
+  },
+  "Toilets_Basin_Run_2m": {
+   "src": "assets/mall/kit/toilets_basin_run_2m.gltf",
+   "tris": 8526,
+   "box": [
+    -0.95,
+    0.48,
+    0.18,
+    0.95,
+    1.96,
+    0.59
+   ],
+   "materials": [
+    "M_Bathroom",
+    "M_Alu",
+    "M_Mirror",
+    "M_Black"
+   ],
+   "colliders": 3
+  }
+ }
+}

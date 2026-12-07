@@ -20,7 +20,7 @@
 	],
 	"materials":[
 		{
-			"name":"M_Plaster_Cream",
+			"name":"M_Plaster_Cream.002",
 			"pbrMetallicRoughness":{
 				"baseColorFactor":[
 					0.800000011920929,
@@ -33,7 +33,7 @@
 			}
 		},
 		{
-			"name":"M_Louvre_Mint",
+			"name":"M_Louvre_Mint.002",
 			"normalTexture":{
 				"index":0
 			},
@@ -49,7 +49,7 @@
 			}
 		},
 		{
-			"name":"M_Railing_White",
+			"name":"M_Railing_White.002",
 			"pbrMetallicRoughness":{
 				"baseColorFactor":[
 					0.8799999952316284,
@@ -62,7 +62,7 @@
 			}
 		},
 		{
-			"name":"M_Plaster_White",
+			"name":"M_Plaster_White.002",
 			"pbrMetallicRoughness":{
 				"baseColorFactor":[
 					0.8600000143051147,
@@ -77,7 +77,7 @@
 	],
 	"meshes":[
 		{
-			"name":"Mall_Wall_Clerestory_Arch",
+			"name":"Mall_Wall_Clerestory_Arch.002",
 			"primitives":[
 				{
 					"attributes":{
@@ -135,7 +135,7 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":106,
+			"count":112,
 			"max":[
 				2,
 				3,
@@ -151,19 +151,19 @@
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":106,
+			"count":112,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":106,
+			"count":112,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":246,
+			"count":258,
 			"type":"SCALAR"
 		},
 		{
@@ -241,7 +241,7 @@
 			"max":[
 				2,
 				0.15000000596046448,
-				0.20000000298023224
+				0.20000001788139343
 			],
 			"min":[
 				-2,
@@ -272,98 +272,98 @@
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":1272,
+			"byteLength":1344,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":1272,
-			"byteOffset":1272,
+			"byteLength":1344,
+			"byteOffset":1344,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":848,
-			"byteOffset":2544,
+			"byteLength":896,
+			"byteOffset":2688,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":492,
-			"byteOffset":3392,
+			"byteLength":516,
+			"byteOffset":3584,
 			"target":34963
 		},
 		{
 			"buffer":0,
 			"byteLength":312,
-			"byteOffset":3884,
+			"byteOffset":4100,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":312,
-			"byteOffset":4196,
+			"byteOffset":4412,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":208,
-			"byteOffset":4508,
+			"byteOffset":4724,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":132,
-			"byteOffset":4716,
+			"byteOffset":4932,
 			"target":34963
 		},
 		{
 			"buffer":0,
 			"byteLength":288,
-			"byteOffset":4848,
+			"byteOffset":5064,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":288,
-			"byteOffset":5136,
+			"byteOffset":5352,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":192,
-			"byteOffset":5424,
+			"byteOffset":5640,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":72,
-			"byteOffset":5616,
+			"byteOffset":5832,
 			"target":34963
 		},
 		{
 			"buffer":0,
 			"byteLength":240,
-			"byteOffset":5688,
+			"byteOffset":5904,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":240,
-			"byteOffset":5928,
+			"byteOffset":6144,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":160,
-			"byteOffset":6168,
+			"byteOffset":6384,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":60,
-			"byteOffset":6328,
+			"byteOffset":6544,
 			"target":34963
 		}
 	],
@@ -375,7 +375,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":6388,
+			"byteLength":6604,
 			"uri":"wall_clerestory_arch_w1.bin"
 		}
 	]
